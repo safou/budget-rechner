@@ -50,6 +50,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Schibsted Gro
 .ch .s{font-weight:800;font-size:20px;color:var(--red);white-space:nowrap;font-variant-numeric:tabular-nums}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:0 16px;min-height:54px;background:none;border:0;border-top:1px solid var(--line);border-radius:0;font:inherit;color:inherit;text-align:left}
 .ch+.row{border-top:0}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:light-dark(#eef2f8,#1a2640);color:var(--ink)}
+.ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic b{font-size:13px;font-weight:800;letter-spacing:-.02em}
+.ch .ic{width:36px;height:36px;color:#fff}
 .row .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .a{white-space:nowrap;font-variant-numeric:tabular-nums}
 .row:active,.ch:active{background:light-dark(#eef2f8,#16213a)}
@@ -94,6 +98,26 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.
 const app=document.getElementById('app');
 const catSum=c=>c.items.reduce((a,i)=>a+(+i.amount||0),0);
 const col=ci=>COLS[ci%COLS.length];
+const P={car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 19v1.5M17 19v1.5M5 11h14"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/>',
+fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M6 8h7M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+home:'<path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+cart:'<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+shield:'<path d="M12 3 4 6v6c0 4.5 3.4 7.8 8 9 4.6-1.2 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/>',
+gym:'<path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/>',
+sub:'<path d="M4 7h13l-3-3M20 17H7l3 3M17 7a5 5 0 0 1 3 4.5M7 17a5 5 0 0 1-3-4.5"/>',
+bank:'<path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+piggy:'<path d="M4 12a7 6 0 0 1 13-3h2v3l2 1v3h-2l-2 2v2h-3v-1.5H10V20H7v-2.5A6 6 0 0 1 4 12z"/><circle cx="15" cy="11" r=".6"/>',
+plane:'<path d="M10 14 3 12l1-2 7 1 5-6a1.8 1.8 0 0 1 3 2l-5 6 1 7-2 1-2-7-3 3v2l-1.5.5L6 17l-2-1.5L4.5 14h2z"/>',
+cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>',
+tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8" r="1"/>'};
+const RULES=[[/tank|sprit|benzin|diesel|laden/,'fuel'],[/leasing|auto|kfz|reifen|werkstatt|parken/,'car'],[/miete|wohn|nebenkost|strom|gas|wasser|gez|rundfunk/,'home'],[/haushalt|lebensmittel|einkauf|supermarkt/,'cart'],[/versicher|debeka|württemberg|allianz|huk|axa|ergo|haftpflicht|kranken/,'shield'],[/o2|handy|telefon|vodafone|telekom|mobil/,'phone'],[/internet|wlan|dsl|glasfaser/,'wifi'],[/john ?reed|gym|fitness|mcfit|sport/,'gym'],[/amazon|netflix|spotify|disney|prime|abo|claude|chatgpt|youtube|apple|icloud|dazn/,'sub'],[/kredit|auxmoney|darlehen|rate|finanzierung/,'card'],[/sparkasse|bank|konto|volksbank|ing\b|comdirect/,'bank'],[/bargeld|^bar$/,'cash'],[/spar|notgroschen|rücklage|etf|depot/,'piggy'],[/urlaub|reise|flug/,'plane']];
+const icon=(name,cat)=>{const n=String(name||'').toLowerCase().trim();for(const [re,k] of RULES)if(re.test(n))return `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+  if(cat)return `<svg viewBox="0 0 24 24" aria-hidden="true">${P.tag}</svg>`;
+  const w=n.split(/\s+/).filter(Boolean);return `<b>${esc(((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'')[1]||'')).toUpperCase())}</b>`};
+
 
 function render(){
   const t=S.cats.reduce((a,c)=>a+catSum(c),0),inc=+S.income||0,rest=inc-t,base=Math.max(inc,t)||1;
@@ -107,8 +131,8 @@ function render(){
       <div class="kv"><span>Anteil vom Einkommen</span><b>${inc>0?Math.round(t/inc*100)+' %':'–'}</b></div></div>
   </aside><main>
   <div class="cols">${S.cats.map((c,ci)=>`<section class="cat">
-    <button class="ch" data-act="cat" data-c="${esc(c.id)}"><span class="dot" style="background:${col(ci)}"></span><span class="n">${esc(c.name)}</span><span class="s">${esc(fmt.format(catSum(c)))}</span></button>
-    ${c.items.map(i=>`<button class="row" data-act="item" data-c="${esc(c.id)}" data-i="${esc(i.id)}"><span class="n">${esc(i.name)}</span><span class="a">${esc(fmt.format(i.amount||0))}</span></button>`).join('')}
+    <button class="ch" data-act="cat" data-c="${esc(c.id)}"><span class="ic" style="background:${col(ci)}">${icon(c.name,1)}</span><span class="n">${esc(c.name)}</span><span class="s">${esc(fmt.format(catSum(c)))}</span></button>
+    ${c.items.map(i=>`<button class="row" data-act="item" data-c="${esc(c.id)}" data-i="${esc(i.id)}"><span class="ic">${icon(i.name)}</span><span class="n">${esc(i.name)}</span><span class="a">${esc(fmt.format(i.amount||0))}</span></button>`).join('')}
     <button class="row add" data-act="newitem" data-c="${esc(c.id)}">+ Posten hinzufügen</button>
   </section>`).join('')}</div>
   <button class="addcat" data-act="newcat">+ Neue Kategorie</button>
